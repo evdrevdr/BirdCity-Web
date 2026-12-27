@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en-us">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Bird City</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(160deg, #8ecae6 0%, #c8e6c9 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    #unity-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #unity-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #8ecae6;
+    }
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #7ec4e8 0%, #f6ebd4 100%);
+      color: #3a2618;
+      z-index: 10;
+      transition: opacity 0.4s ease;
+    }
+    #loading-card {
+      background: #fcf9f0;
+      border: 3px solid #593a24;
+      border-radius: 16px;
+      padding: 28px 36px;
+      box-shadow: 0 12px 32px rgba(45, 28, 15, 0.22);
+      text-align: center;
+      max-width: 400px;
+      width: 88%;
+    }
+    #loading-card h1 {
+      font-size: 28px;
+      margin-bottom: 6px;
+      letter-spacing: 0.4px;
+    }
+    #loading-card p {
+      font-size: 14px;
+      color: #6b4e38;
+      margin-bottom: 18px;
+    }
+    #progress-track {
+      width: 100%;
+      height: 14px;
+      background: #e3d8c3;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 2px solid #593a24;
+    }
+    #progress-fill {
+      width: 4%;
+      height: 100%;
+      background: linear-gradient(90deg, #3ba66a, #f2be35);
+      transition: width 0.15s ease;
+    }
+    #fullscreen-btn {
+      position: fixed;
+      bottom: 18px;
+      right: 132px;
+      z-index: 5;
+      background: rgba(38, 28, 20, 0.78);
+      color: #fff8e7;
+      border: 1.5px solid rgba(255, 245, 220, 0.55);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      opacity: 0.88;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #fullscreen-btn:hover { opacity: 1; transform: scale(1.04); }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+  </div>
+
+  <button id="fullscreen-btn" type="button" title="Toggle Fullscreen">Fullscreen</button>
+
+  <div id="loading-overlay">
+    <div id="loading-card">
+      <h1>Bird City</h1>
+      <p>Exploring Central Park &amp; snapping rare birds with Bops...</p>
+      <div id="progress-track">
+        <div id="progress-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="Build/WebGL.loader.js"></script>
+  <script>
+    const canvas = document.querySelector("#unity-canvas");
+    const overlay = document.querySelector("#loading-overlay");
+    const progressFill = document.querySelector("#progress-fill");
+    const fsBtn = document.querySelector("#fullscreen-btn");
+
+    const config = {
+      dataUrl: "Build/WebGL.data.unityweb",
+      frameworkUrl: "Build/WebGL.framework.js.unityweb",
+      codeUrl: "Build/WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "BirdCity",
+      productName: "Bird City",
+      productVersion: "0.1.0",
+    };
+
+    createUnityInstance(canvas, config, (progress) => {
+      progressFill.style.width = Math.max(4, Math.round(progress * 100)) + "%";
+    }).then((unityInstance) => {
+      overlay.style.opacity = "0";
+      setTimeout(() => overlay.remove(), 420);
+      fsBtn.addEventListener("click", () => {
+        unityInstance.SetFullscreen(1);
+      });
+    }).catch((message) => {
+      document.querySelector("#loading-card p").textContent = "Failed to load Bird City: " + message;
+    });
+  </script>
+</body>
+</html>
